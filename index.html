@@ -937,7 +937,7 @@
     { id: 'e59', date: '2027-01-19', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
     { id: 'e60', date: '2027-01-20', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u tiêu hóa - gan mật', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Lê Minh Huy', important: false },
     { id: 'e61', date: '2027-01-20', start: '09:30', end: '11:30', title: 'Tự học: Ôn Ngoại ngữ (trống sáng)', cat: 'tu-hoc', location: 'Thư viện / Tại nhà', notes: 'Tận dụng 2h trống cuối sáng', important: false },
-    { id: 'e62', date: '2027-01-20', start: '13:30', end: '17:00', title: 'Sinh học phân tử', cat: 'ly-thuyet', location: 'GĐ 6B', "notes": 'Học phần chung', important: false },
+    { id: 'e62', date: '2027-01-20', start: '13:30', end: '17:00', title: 'Sinh học phân tử', cat: 'ly-thuyet', location: 'GĐ 6B', notes: 'Học phần chung', important: false },
     { id: 'e63', date: '2027-01-21', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u phổi - trung thất', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: GS.TS.BS. Hứa Thị Ngọc Hà', important: false },
     { id: 'e64', date: '2027-01-21', start: '09:30', end: '11:30', title: 'Tự học: Tổng ôn Ngoại ngữ', cat: 'tu-hoc', location: 'Thư viện / Tại nhà', notes: 'Giải đề mẫu', important: false },
     { id: 'e65', date: '2027-01-21', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
@@ -1485,10 +1485,10 @@
   document.getElementById('btnCopySyncLink').addEventListener('click', async () => {
     const tok = getToken();
     if (!tok) return;
-    const syncUrl = `${location.origin}${location.pathname}#sync=${encodeURIComponent(tok)}`;
+    const syncUrl = `https://${GH_OWNER}.github.io/${GH_REPO}/#sync=${encodeURIComponent(tok)}`;
     try {
       await navigator.clipboard.writeText(syncUrl);
-      showToast('🔗 Đã sao chép link đồng bộ! Gửi link này mở trên ĐT/iPad 1 lần là tự kết nối.');
+      showToast('🔗 Đã sao chép link đồng bộ! Gửi link này mở trên Safari ĐT/iPad 1 lần là tự kết nối.');
     } catch {
       prompt('Sao chép link này để mở trên Điện thoại / iPad:', syncUrl);
     }
