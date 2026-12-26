@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lịch BSNT" />
+  <meta name="theme-color" content="#faf5f3" />
+  <title>Lịch học & Tự học BSNT 2026–2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f5f2f4;
+      --bg-card: #ffffff;
+      --bg-subheader: #faf5f3;
+      --border: #e9e4e7;
+      --border-light: #f1edf0;
+      --text-main: #2c1338;
+      --text-secondary: #6e5c78;
+      --text-muted: #9b8ca3;
+      --accent: #d95cc4;
+      --accent-hover: #c242ad;
+      --accent-dark: #412a4c;
+
+      --cat-lythuyet-bg: #e8def8;
+      --cat-lythuyet-text: #5e358c;
+      --cat-lythuyet-accent: #7c4dbd;
+
+      --cat-thuchanh-bg: #d9e2f9;
+      --cat-thuchanh-text: #274c9c;
+      --cat-thuchanh-accent: #3f6ad8;
+
+      --cat-thi-bg: #fad6d8;
+      --cat-thi-text: #b42336;
+      --cat-thi-accent: #d9384e;
+
+      --cat-tuhoc-bg: #d3eee3;
+      --cat-tuhoc-text: #186b4c;
+      --cat-tuhoc-accent: #22996d;
+
+      --cat-divien-bg: #fae8c8;
+      --cat-divien-text: #8c5214;
+      --cat-divien-accent: #d48224;
+
+      --cat-nghi-bg: #eceef2;
+      --cat-nghi-text: #4e5968;
+      --cat-nghi-accent: #828e9e;
+
+      --hour-height: 62px;
+      --start-hour: 6;
+      --end-hour: 23;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      min-height: 58px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .timer-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: transparent;
+      min-width: 110px;
+    }
+    .timer-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .cat-select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f6f1f8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .cat-select-pill select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 14.5px;
+      font-weight: 600;
+      min-width: 62px;
+      text-align: right;
+    }
+    .btn-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .12s, background .15s;
+      box-shadow: 0 2px 8px rgba(217, 92, 196, 0.35);
+    }
+    .btn-play:hover { background: var(--accent-hover); transform: scale(1.04); }
+    .btn-play.running { background: #e1495b; box-shadow: 0 2px 10px rgba(225, 73, 91, 0.4); }
+
+    .btn-quick-add {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--accent-dark);
+      font-size: 18px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-quick-add:hover { border-color: var(--accent); color: var(--accent); background: #fdf4fb; }
+
+    .subheader {
+      background: var(--bg-subheader);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    .sub-left, .sub-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .week-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    .filter-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .filter-pill {
+      border: 1px solid transparent;
+      background: #fff;
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .filter-pill:hover { border-color: var(--border); }
+    .filter-pill.active { background: var(--accent-dark); color: #fff; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .week-totals { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-secondary); }
+    .week-totals strong { font-variant-numeric: tabular-nums; color: var(--text-main); font-size: 13px; }
+    .self-study-chip {
+      background: var(--cat-tuhoc-bg);
+      color: var(--cat-tuhoc-text);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .week-nav {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 32px;
+    }
+    .week-nav button {
+      border: none;
+      background: transparent;
+      padding: 0 9px;
+      height: 100%;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .week-nav button:hover { background: #f6f1f8; color: var(--text-main); }
+    .week-nav .week-label {
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      border-left: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 32px;
+    }
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .view-toggle button.active { background: var(--accent-dark); color: #fff; }
+
+    .btn-tool {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-tool:hover { background: #f6f1f8; }
+    .btn-tool.alert-btn { background: #fff3f4; border-color: #f3c1c7; color: #b42336; }
+    .btn-tool.sync-ok { background: #eefaf4; border-color: #b7e6ce; color: #166544; }
+    .btn-tool.sync-setup { background: #fff8ec; border-color: #f4d8a8; color: #8c5214; }
+
+    .calendar-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      overflow: hidden;
+      position: relative;
+    }
+    .day-headers {
+      display: grid;
+      grid-template-columns: 58px repeat(var(--cols, 7), 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+      padding-right: 8px;
+    }
+    .zoom-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-right: 1px solid var(--border-light);
+      padding: 8px 2px;
+    }
+    .zoom-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-header-cell {
+      padding: 9px 8px 7px;
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .day-header-cell:hover { background: #fcf9fb; }
+    .day-header-cell.is-today { background: #fdf4fb; }
+    .day-num { font-size: 19px; font-weight: 600; color: var(--text-main); line-height: 1; }
+    .day-header-cell.is-today .day-num { color: var(--accent-hover); }
+    .day-meta { display: flex; flex-direction: column; line-height: 1.2; }
+    .day-name { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); }
+    .day-total { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-muted); margin-top: 2px; }
+
+    .grid-scroll { flex: 1; overflow-y: auto; overflow-x: auto; position: relative; -webkit-overflow-scrolling: touch; }
+    .grid-body {
+      display: grid;
+      grid-template-columns: 58px repeat(var(--cols, 7), 1fr);
+      position: relative;
+      min-height: calc((var(--end-hour) - var(--start-hour)) * var(--hour-height));
+    }
+    .time-col { border-right: 1px solid var(--border-light); background: #fff; position: relative; }
+    .time-label {
+      height: var(--hour-height);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: right;
+      padding-right: 7px;
+      position: relative;
+      top: -7px;
+      user-select: none;
+    }
+    .day-col {
+      position: relative;
+      border-right: 1px solid var(--border-light);
+      background-image: linear-gradient(to bottom, var(--border-light) 1px, transparent 1px);
+      background-size: 100% var(--hour-height);
+      cursor: cell;
+    }
+    .day-col.is-today { background-color: rgba(253, 244, 251, 0.35); }
+    .hour-slot-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      border-top: 1px dashed #f5f1f4;
+      pointer-events: none;
+    }
+
+    .event-block {
+      position: absolute;
+      border-radius: 6px;
+      padding: 5px 7px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow .12s, filter .12s;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 1px 2px rgba(44, 19, 56, 0.05);
+      user-select: none;
+      z-index: 2;
+    }
+    .event-block:hover { z-index: 6; box-shadow: 0 4px 12px rgba(44, 19, 56, 0.14); filter: brightness(0.98); }
+    .event-block.cat-ly-thuyet { background: var(--cat-lythuyet-bg); color: var(--cat-lythuyet-text); border-left: 3px solid var(--cat-lythuyet-accent); }
+    .event-block.cat-thuc-hanh { background: var(--cat-thuchanh-bg); color: var(--cat-thuchanh-text); border-left: 3px solid var(--cat-thuchanh-accent); }
+    .event-block.cat-thi       { background: var(--cat-thi-bg);      color: var(--cat-thi-text);      border-left: 3px solid var(--cat-thi-accent); }
+    .event-block.cat-tu-hoc    { background: var(--cat-tuhoc-bg);    color: var(--cat-tuhoc-text);    border-left: 3px solid var(--cat-tuhoc-accent); }
+    .event-block.cat-di-vien   { background: var(--cat-divien-bg);   color: var(--cat-divien-text);   border-left: 3px solid var(--cat-divien-accent); }
+    .event-block.cat-nghi      { background: var(--cat-nghi-bg);     color: var(--cat-nghi-text);     border-left: 3px solid var(--cat-nghi-accent); }
+
+    .ev-top { min-height: 0; overflow: hidden; }
+    .ev-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #24132e;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ev-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      margin-top: 2px;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ev-dur {
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #362242;
+      margin-top: 3px;
+      opacity: 0.85;
+    }
+    .event-block.compact .ev-sub, .event-block.compact .ev-dur { display: none; }
+
+    .fab-alerts {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(44, 19, 56, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+    .fab-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: #e1495b;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      padding: 0 4px;
+    }
+
+    .alerts-drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 380px;
+      max-width: 94vw;
+      background: #fff;
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 28px rgba(44, 19, 56, 0.14);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(105%);
+      transition: transform .22s ease;
+    }
+    .alerts-drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subheader);
+    }
+    .drawer-header h3 { font-size: 14.5px; font-weight: 700; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .alert-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .alert-card:hover { border-color: var(--accent); }
+    .alert-card.urgent { border-left: 4px solid var(--cat-thi-accent); background: #fff9fa; }
+    .alert-card.warn   { border-left: 4px solid var(--cat-thuchanh-accent); background: #f8faff; }
+    .alert-card.info   { border-left: 4px solid var(--cat-nghi-accent); background: #fafbfc; }
+    .alert-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .alert-date { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .alert-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--cat-thi-bg); color: var(--cat-thi-text); }
+    .alert-tag.warn { background: var(--cat-thuchanh-bg); color: var(--cat-thuchanh-text); }
+    .alert-title { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
+    .alert-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 15, 44, 0.44);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 480px;
+      max-width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 48px rgba(34, 15, 44, 0.24);
+    }
+    .modal-head {
+      padding: 15px 18px;
+      background: var(--bg-subheader);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 700; }
+    .btn-close {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+    label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    input[type="text"], input[type="password"], input[type="date"], input[type="time"], select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      outline: none;
+      background: #fff;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 64px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #fcfafb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .foot-right { display: flex; gap: 8px; }
+    .btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #fff; border-color: var(--border); color: var(--text-main); }
+    .btn-secondary:hover { background: #f5f1f6; }
+    .btn-danger { background: #fff0f1; border-color: #f4c6cc; color: #b42336; }
+
+    .sync-box {
+      background: #faf7fb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .sync-box code { background: #eee6f2; padding: 1px 5px; border-radius: 4px; color: var(--text-main); font-size: 11.5px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .2s;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-day-strip {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      gap: 4px;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .mobile-day-strip.visible { display: flex; }
+    .m-day-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .m-day-btn span:first-child { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .m-day-btn span:last-child { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .m-day-btn.active { background: var(--accent-dark); }
+    .m-day-btn.active span { color: #fff; }
+
+    @media (max-width: 760px) {
+      .topbar { padding: 6px 10px; gap: 8px; }
+      .cat-select-pill { display: none; }
+      .timer-display { font-size: 13px; min-width: 52px; }
+      .subheader { padding: 8px 10px; gap: 6px; }
+      .filter-pills, .week-totals { display: none; }
+      .btn-tool .lbl-hide-sm { display: none; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <input id="timerTitle" class="timer-input" type="text" placeholder="Bạn đang học hoặc làm gì?" />
+    <div class="topbar-controls">
+      <div class="cat-select-pill" title="Phân loại cho bộ bấm giờ">
+        <span id="timerCatDot" class="dot" style="background: var(--cat-tuhoc-accent);"></span>
+        <select id="timerCat">
+          <option value="tu-hoc">Tự học</option>
+          <option value="ly-thuyet">Học lý thuyết</option>
+          <option value="thuc-hanh">Thực hành GPB</option>
+          <option value="thi">Thi / Hạn nộp</option>
+          <option value="di-vien">Đi viện / Trực</option>
+          <option value="nghi">Nghỉ / Ngủ bù</option>
+        </select>
+      </div>
+      <div id="timerDisplay" class="timer-display">0:00:00</div>
+      <button id="btnTimerToggle" class="btn-play" title="Bắt đầu / Dừng bấm giờ">
+        <svg id="iconPlay" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconStop" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+      <button id="btnAddEvent" class="btn-quick-add" title="Thêm lịch học / tự học mới">+</button>
+    </div>
+  </header>
+
+  <div class="subheader">
+    <div class="sub-left">
+      <span id="weekOrderLabel" class="week-badge">TUẦN 9</span>
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" data-cat="all">Tất cả</button>
+        <button class="filter-pill" data-cat="ly-thuyet"><span class="dot" style="background:var(--cat-lythuyet-accent)"></span>Lý thuyết</button>
+        <button class="filter-pill" data-cat="thuc-hanh"><span class="dot" style="background:var(--cat-thuchanh-accent)"></span>Thực hành</button>
+        <button class="filter-pill" data-cat="thi"><span class="dot" style="background:var(--cat-thi-accent)"></span>Thi / Hạn nộp</button>
+        <button class="filter-pill" data-cat="tu-hoc"><span class="dot" style="background:var(--cat-tuhoc-accent)"></span>Tự học</button>
+        <button class="filter-pill" data-cat="di-vien"><span class="dot" style="background:var(--cat-divien-accent)"></span>Đi viện / Trực</button>
+      </div>
+    </div>
+
+    <div class="sub-right">
+      <div class="week-totals">
+        <span>TỔNG TUẦN <strong id="weekTotalHours">00:00:00</strong></span>
+        <span id="selfStudyChip" class="self-study-chip">Tự học: 0.0h / 8–12h</span>
+      </div>
+
+      <div class="week-nav">
+        <button id="btnPrevWeek" title="Tuần trước">‹</button>
+        <span id="weekRangeLabel" class="week-label">📅 28 Th12 - 03 Th1</span>
+        <button id="btnTodayWeek" title="Về Tuần 9">●</button>
+        <button id="btnNextWeek" title="Tuần sau">›</button>
+      </div>
+
+      <div class="view-toggle" title="Chuyển chế độ xem Tuần / Ngày">
+        <button id="btnViewWeek" class="active">Tuần</button>
+        <button id="btnViewDay">Ngày</button>
+      </div>
+
+      <button id="btnSyncStatus" class="btn-tool sync-setup" title="Cài đặt đồng bộ tự động giữa Điện thoại, iPad và Laptop">
+        ☁ <span id="syncStatusText" class="lbl-hide-sm">Đồng bộ</span>
+      </button>
+      <button id="btnToggleAlerts" class="btn-tool alert-btn">🔔 <span class="lbl-hide-sm">Thông báo 2 tuần</span></button>
+      <button id="btnExportIcs" class="btn-tool" title="Xuất file .ics">⬇ <span class="lbl-hide-sm">.ICS</span></button>
+      <button id="btnSettings" class="btn-tool" title="Cài đặt & Sao lưu">⚙</button>
+    </div>
+  </div>
+
+  <div id="mobileDayStrip" class="mobile-day-strip"></div>
+
+  <main class="calendar-shell">
+    <div class="day-headers" id="dayHeaders">
+      <div class="zoom-cell">
+        <button id="btnZoomOut" class="zoom-btn" title="Thu nhỏ">−</button>
+        <button id="btnZoomIn" class="zoom-btn" title="Phóng to">+</button>
+      </div>
+    </div>
+    <div class="grid-scroll" id="gridScroll">
+      <div class="grid-body" id="gridBody"></div>
+    </div>
+  </main>
+
+  <button id="fabAlerts" class="fab-alerts" title="Xem thông báo & lịch thi sắp tới">
+    🔔
+    <span id="fabBadge" class="fab-badge">0</span>
+  </button>
+
+  <aside id="alertsDrawer" class="alerts-drawer">
+    <div class="drawer-header">
+      <div>
+        <h3>🔔 Thông báo quan trọng (2 tuần tới)</h3>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">Nhấn vào mục bất kỳ để nhảy tới lịch & chỉnh sửa</div>
+      </div>
+      <button id="btnCloseDrawer" class="btn-close">&times;</button>
+    </div>
+    <div class="drawer-body" id="alertsList"></div>
+  </aside>
+
+  <div id="eventModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Thêm lịch mới</h3>
+        <button id="btnCloseModal" class="btn-close">&times;</button>
+      </div>
+      <form id="eventForm" class="modal-body">
+        <input type="hidden" id="evId" />
+        <div class="form-group">
+          <label for="evTitle">Tên môn học / Nội dung *</label>
+          <input id="evTitle" type="text" required placeholder="VD: GPB - Viêm và viêm hạt, hoặc Đổi lịch học bù..." />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="evCat">Phân loại (Màu sắc)</label>
+            <select id="evCat">
+              <option value="ly-thuyet">🟣 Học lý thuyết</option>
+              <option value="thuc-hanh">🔵 Thực hành GPB</option>
+              <option value="thi">🔴 Thi / Hạn nộp</option>
+              <option value="tu-hoc">🟢 Tự học</option>
+              <option value="di-vien">🟠 Đi viện / Trực</option>
+              <option value="nghi">⚪ Nghỉ / Ngủ bù</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="evLocation">Phòng học / Địa điểm</label>
+            <input id="evLocation" type="text" placeholder="VD: GĐ 7B, P. Mô phôi - GPB..." />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="evDate">Ngày *</label>
+            <input id="evDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="evStart">Bắt đầu *</label>
+            <input id="evStart" type="time" required />
+          </div>
+          <div class="form-group">
+            <label for="evEnd">Kết thúc *</label>
+            <input id="evEnd" type="time" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="evNotes">Ghi chú (Giảng viên, thay đổi đột xuất...)</label>
+          <textarea id="evNotes" placeholder="VD: Đổi sang phòng khác, giảng viên, tài liệu cần đọc..."></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input id="evImportant" type="checkbox" />
+          <span>Ghim vào <strong>Thông báo quan trọng</strong> (nhắc trước 1 ngày & 1 giờ)</span>
+        </label>
+        <div class="modal-foot" style="margin: 4px -18px -16px;">
+          <div>
+            <button type="button" id="btnDeleteEvent" class="btn btn-danger" style="display:none;">Xóa lịch</button>
+          </div>
+          <div class="foot-right">
+            <button type="button" id="btnCancelModal" class="btn btn-secondary">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu & Đồng bộ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsBackdrop" class="modal-backdrop">
+    <div class="modal" style="width:460px;">
+      <div class="modal-head">
+        <h3>☁ Đồng bộ tự động & Cài đặt</h3>
+        <button id="btnCloseSettings" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-box">
+          <strong>Đồng bộ 2 chiều giữa Laptop · iPad · Điện thoại:</strong><br/>
+          Trang web tự động tải lịch mới nhất từ GitHub (<code>chubetailieuyhoc-netizen/lich-hoc-bsnt</code>) mỗi 25 giây.<br/>
+          Để <strong>tự động lưu ngược lên GitHub</strong> khi bạn chỉnh sửa trên bất kỳ thiết bị nào, hãy dán GitHub Personal Access Token (quyền <code>Contents: Read & Write</code> cho repo <code>lich-hoc-bsnt</code>) một lần duy nhất:
+        </div>
+
+        <div class="form-group">
+          <label for="ghTokenInput">GitHub Token (chỉ lưu riêng trong trình duyệt máy bạn)</label>
+          <input id="ghTokenInput" type="password" placeholder="github_pat_... hoặc ghp_..." />
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnSaveToken" class="btn btn-primary" style="flex:1;">Lưu & Đồng bộ ngay</button>
+          <button id="btnPullNow" class="btn btn-secondary">↻ Tải mới nhất</button>
+        </div>
+
+        <button id="btnCopySyncLink" class="btn btn-secondary" style="width:100%; display:none;">
+          🔗 Sao chép link kết nối nhanh cho Điện thoại / iPad
+        </button>
+
+        <div id="lastSyncInfo" style="font-size:11.5px; color:var(--text-muted);"></div>
+
+        <hr style="border:none; border-top:1px solid var(--border);" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button id="btnExportJson" class="btn btn-secondary">💾 Tải file .JSON</button>
+          <button id="btnImportJson" class="btn btn-secondary">📂 Nạp file .JSON</button>
+        </div>
+        <input id="fileImportJson" type="file" accept=".json" style="display:none;" />
+        <button id="btnResetDefault" class="btn btn-danger" style="width:100%;">↺ Khôi phục lịch gốc BSNT (4 tuần)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const GH_OWNER = 'chubetailieuyhoc-netizen';
+  const GH_REPO  = 'lich-hoc-bsnt';
+  const GH_FILE  = 'data.json';
+  const GH_BRANCH = 'main';
+
+  const STORAGE_KEY = 'bsnt_schedule_payload_v2';
+  const TOKEN_KEY   = 'bsnt_gh_sync_token';
+  const START_HOUR  = 6;
+  const END_HOUR    = 23;
+
+  const CAT_LABELS = {
+    'ly-thuyet': 'Học lý thuyết',
+    'thuc-hanh': 'Thực hành GPB',
+    'thi': 'Thi / Hạn nộp',
+    'tu-hoc': 'Tự học',
+    'di-vien': 'Đi viện / Trực',
+    'nghi': 'Nghỉ / Ngủ bù'
+  };
+  const CAT_DOTS = {
+    'ly-thuyet': '#7c4dbd',
+    'thuc-hanh': '#3f6ad8',
+    'thi': '#d9384e',
+    'tu-hoc': '#22996d',
+    'di-vien': '#d48224',
+    'nghi': '#828e9e'
+  };
+  const DAY_NAMES = ['TH 2', 'TH 3', 'TH 4', 'TH 5', 'TH 6', 'TH 7', 'CN'];
+
+  const DEFAULT_EVENTS = [
+    { id: 'e01', date: '2026-12-28', start: '07:30', end: '09:30', title: 'GPB: Giới thiệu về Giải phẫu bệnh', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: PGS.TS.BS. Ngô Quốc Đạt', important: false },
+    { id: 'e02', date: '2026-12-28', start: '09:30', end: '11:30', title: 'GPB: Phôi thai học ba lá phôi', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'Sự hình thành và phát triển bất thường của phôi thai · GV: TS. Trần Thị Thanh Loan', important: false },
+    { id: 'e03', date: '2026-12-28', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e04', date: '2026-12-28', start: '19:30', end: '21:00', title: 'Tự học: Ôn giữa kì AVCN', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Ưu tiên số 1 cho kỳ thi giữa kì AVCN (31/12)', important: false },
+    { id: 'e05', date: '2026-12-29', start: '08:30', end: '11:00', title: 'Tự học: Ôn giữa kì AVCN & bài tập', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Khoảng trống vàng buổi sáng (>2 giờ)', important: false },
+    { id: 'e06', date: '2026-12-29', start: '13:30', end: '17:00', title: 'Ngoại ngữ', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e07', date: '2026-12-30', start: '07:30', end: '09:30', title: 'GPB: Tổn thương cơ bản tế bào & mô', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS.BS. Võ Thị Ngọc Diễm', important: false },
+    { id: 'e08', date: '2026-12-30', start: '09:30', end: '11:30', title: 'GPB: Viêm và viêm hạt', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS.BS. Võ Thị Ngọc Diễm', important: false },
+    { id: 'e09', date: '2026-12-30', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e10', date: '2026-12-30', start: '19:30', end: '21:00', title: 'Tự học: Tổng ôn nhẹ AVCN', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Nhắc trước 1 ngày: ngày mai thi giữa kì AVCN · Ngủ sớm', important: false },
+    { id: 'e11', date: '2026-12-31', start: '09:00', end: '10:30', title: 'Ôn nhẹ trước thi AVCN', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Xem lại từ vựng trọng tâm', important: false },
+    { id: 'e12', date: '2026-12-31', start: '13:30', end: '17:00', title: 'THI GIỮA KÌ AVCN (Ngoại ngữ)', cat: 'thi', location: 'GĐ 7B', notes: 'Thi giữa kì Anh văn chuyên ngành (trùng buổi Ngoại ngữ chiều T5)', important: true },
+    { id: 'e13', date: '2027-01-01', start: '08:00', end: '17:00', title: 'Nghỉ Tết Dương lịch', cat: 'nghi', location: 'Toàn trường', notes: 'Nghỉ lễ / khung dự phòng nghỉ ngơi', important: true },
+    { id: 'e14', date: '2027-01-02', start: '08:30', end: '11:30', title: 'Tự học: Ôn thi NCKH & giải đề', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Còn 1 tuần tới ngày thi NCKH (09/01)', important: false },
+    { id: 'e15', date: '2027-01-03', start: '09:00', end: '11:00', title: 'Tự học: NCKH + rà lịch Tuần 10', cat: 'tu-hoc', location: 'Tại nhà', notes: '2h tự học + 20p cập nhật lịch tuần sau & chọn 3 mục tiêu', important: false },
+    { id: 'e16', date: '2027-01-04', start: '07:30', end: '09:30', title: 'GPB: U lành và ung thư', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: PGS.TS.BS. Ngô Quốc Đạt', important: false },
+    { id: 'e17', date: '2027-01-04', start: '09:30', end: '11:30', title: 'GPB: Kỹ thuật SHPT trong GPB', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: PGS.TS. Hoàng Anh Vũ', important: false },
+    { id: 'e18', date: '2027-01-04', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7A', notes: 'Học phần chung', important: false },
+    { id: 'e19', date: '2027-01-04', start: '19:30', end: '21:00', title: 'Tự học: Ôn thi NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Nước rút thi NCKH 09/01', important: false },
+    { id: 'e20', date: '2027-01-05', start: '07:30', end: '12:00', title: 'TH GPB (10 tiết): Kỹ thuật SHPT', cat: 'thuc-hanh', location: 'P. Máy tính lầu 10, TT Y SHPT', notes: 'GV: PGS.TS. Hoàng Anh Vũ · ⚠️ Kết thúc 12:00, nghỉ trưa gấp trước ca chiều', important: true },
+    { id: 'e21', date: '2027-01-05', start: '13:30', end: '17:00', title: 'Ngoại ngữ', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e22', date: '2027-01-05', start: '19:30', end: '21:00', title: 'Tự học: Ôn thi NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Làm trắc nghiệm / câu hỏi ôn tập', important: false },
+    { id: 'e23', date: '2027-01-06', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u vùng đầu mặt cổ', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Nguyễn Vũ Thiện', important: false },
+    { id: 'e24', date: '2027-01-06', start: '09:30', end: '11:30', title: 'GPB: Bệnh tuyến giáp', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: GS.TS.BS. Nguyễn Sào Trung', important: false },
+    { id: 'e25', date: '2027-01-06', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7A', notes: 'Học phần chung', important: false },
+    { id: 'e26', date: '2027-01-06', start: '19:30', end: '21:00', title: 'Tự học: Ôn thi NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Rà các phần còn yếu', important: false },
+    { id: 'e27', date: '2027-01-07', start: '07:30', end: '11:30', title: 'GPB: Bệnh sinh dục nữ; bệnh tuyến vú', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS. Võ Thị Ngọc Diễm', important: false },
+    { id: 'e28', date: '2027-01-07', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
+    { id: 'e29', date: '2027-01-07', start: '19:30', end: '21:00', title: 'Tự học: Tổng ôn NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Giải đề tổng hợp', important: false },
+    { id: 'e30', date: '2027-01-08', start: '07:30', end: '12:00', title: 'TH GPB (5 tiết): Carcinôm gai/đáy, viêm', cat: 'thuc-hanh', location: 'P. Máy tính lầu 10, TT Y SHPT', notes: 'Viêm ruột thừa cấp, viêm da mạn, viêm lao · GV: TS.BS. Trần Hương Giang · ⚠️ Trưa gấp', important: true },
+    { id: 'e31', date: '2027-01-08', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e32', date: '2027-01-08', start: '19:30', end: '20:30', title: 'Rà nhẹ NCKH & ngủ sớm', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Chuẩn bị thi NCKH chiều mai', important: false },
+    { id: 'e33', date: '2027-01-09', start: '09:00', end: '10:30', title: 'Ôn nhẹ trước thi NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Xem lại tóm tắt nhanh', important: false },
+    { id: 'e34', date: '2027-01-09', start: '13:30', end: '16:30', title: 'THI NGHIÊN CỨU KHOA HỌC (NCKH)', cat: 'thi', location: 'PM3A, PM3B', notes: 'Thi học phần chung NCKH', important: true },
+    { id: 'e35', date: '2027-01-10', start: '09:00', end: '11:30', title: 'Tự học: Hoàn thiện bài nộp NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Chuẩn bị hạn nộp 15/01 + 20p rà lịch Tuần 11', important: false },
+    { id: 'e36', date: '2027-01-11', start: '07:30', end: '11:30', title: 'GPB: Tiếp cận chẩn đoán bệnh da viêm', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS.BS. Trần Hương Giang', important: false },
+    { id: 'e37', date: '2027-01-11', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7A', notes: 'Học phần chung', important: false },
+    { id: 'e38', date: '2027-01-11', start: '19:30', end: '21:00', title: 'Tự học: Hoàn thiện bài nộp NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Hạn nộp Thứ 6 (15/01)', important: false },
+    { id: 'e39', date: '2027-01-12', start: '08:30', end: '11:00', title: 'Tự học: Chốt bài nộp NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Khoảng trống vàng buổi sáng (>2 giờ)', important: false },
+    { id: 'e40', date: '2027-01-12', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
+    { id: 'e41', date: '2027-01-13', start: '07:30', end: '11:30', title: 'GPB: Tân sinh/u tiêu hóa (dạ dày, đại tràng)', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Dương Thanh Tú, TS.BS. Lê Minh Huy', important: false },
+    { id: 'e42', date: '2027-01-13', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7A', notes: 'Học phần chung', important: false },
+    { id: 'e43', date: '2027-01-13', start: '19:30', end: '21:00', title: 'Tự học: Rà bài NCKH & ôn Ngoại ngữ', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Chuẩn bị thi Ngoại ngữ 23/01', important: false },
+    { id: 'e44', date: '2027-01-14', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u hệ sinh dục nam', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Phạm Quốc Thắng', important: false },
+    { id: 'e45', date: '2027-01-14', start: '09:30', end: '11:30', title: 'GPB: Tổng quan bệnh học hệ lymphô', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS.BS. Trần Hương Giang', important: false },
+    { id: 'e46', date: '2027-01-14', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
+    { id: 'e47', date: '2027-01-14', start: '19:30', end: '20:30', title: 'Chốt bản cuối bài nộp NCKH', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Nộp vào ngày mai 15/01', important: false },
+    { id: 'e48', date: '2027-01-15', start: '07:30', end: '11:30', title: 'GPB: Tân sinh/u hệ tiết niệu', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Ngô Thị Tuyết Hạnh', important: false },
+    { id: 'e49', date: '2027-01-15', start: '11:30', end: '12:30', title: 'HẠN NỘP BÀI NCKH', cat: 'thi', location: 'Theo hướng dẫn bộ môn', notes: '📌 Đảm bảo nộp bài NCKH đúng hạn hôm nay', important: true },
+    { id: 'e50', date: '2027-01-15', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e51', date: '2027-01-15', start: '19:30', end: '20:30', title: 'Tự học: Ôn thi Ngoại ngữ', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Còn 1 tuần tới thi Ngoại ngữ (23/01)', important: false },
+    { id: 'e52', date: '2027-01-16', start: '08:30', end: '11:30', title: 'Tự học: Ôn Ngoại ngữ & xem lại GPB', cat: 'tu-hoc', location: 'Tại nhà', notes: '3 giờ buổi sáng theo kế hoạch', important: false },
+    { id: 'e53', date: '2027-01-17', start: '09:00', end: '11:00', title: 'Tự học: Ôn Ngoại ngữ + rà lịch Tuần 12', cat: 'tu-hoc', location: 'Tại nhà', notes: '2h tự học + 20p cập nhật lịch tuần sau', important: false },
+    { id: 'e54', date: '2027-01-18', start: '07:30', end: '11:30', title: 'GPB: Phân loại u da & u da thường gặp', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'GV: TS.BS. Trần Hương Giang', important: false },
+    { id: 'e55', date: '2027-01-18', start: '13:30', end: '17:00', title: 'Y đức - XHH', cat: 'ly-thuyet', location: 'GĐ 7A', notes: 'Học phần chung', important: false },
+    { id: 'e56', date: '2027-01-18', start: '19:30', end: '21:00', title: 'Tự học: Ôn thi Ngoại ngữ', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Nước rút thi Ngoại ngữ 23/01', important: false },
+    { id: 'e57', date: '2027-01-19', start: '07:30', end: '10:00', title: 'TH GPB (5 tiết): U tuyến đại tràng, gan', cat: 'thuc-hanh', location: 'P. Máy tính lầu 10, TT Y SHPT', notes: 'Carcinôm tuyến đại tràng, tế bào gan · GV: TS. Lê Minh Huy', important: false },
+    { id: 'e58', date: '2027-01-19', start: '10:00', end: '12:00', title: 'Tự học: Ôn Ngoại ngữ (trống sáng)', cat: 'tu-hoc', location: 'Thư viện / Tại nhà', notes: 'Tận dụng 2h trống cuối sáng', important: false },
+    { id: 'e59', date: '2027-01-19', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
+    { id: 'e60', date: '2027-01-20', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u tiêu hóa - gan mật', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: TS.BS. Lê Minh Huy', important: false },
+    { id: 'e61', date: '2027-01-20', start: '09:30', end: '11:30', title: 'Tự học: Ôn Ngoại ngữ (trống sáng)', cat: 'tu-hoc', location: 'Thư viện / Tại nhà', notes: 'Tận dụng 2h trống cuối sáng', important: false },
+    { id: 'e62', date: '2027-01-20', start: '13:30', end: '17:00', title: 'Sinh học phân tử', cat: 'ly-thuyet', location: 'GĐ 6B', "notes": 'Học phần chung', important: false },
+    { id: 'e63', date: '2027-01-21', start: '07:30', end: '09:30', title: 'GPB: Tân sinh/u phổi - trung thất', cat: 'ly-thuyet', location: 'P. Mô phôi - GPB', notes: 'WHO cập nhật · GV: GS.TS.BS. Hứa Thị Ngọc Hà', important: false },
+    { id: 'e64', date: '2027-01-21', start: '09:30', end: '11:30', title: 'Tự học: Tổng ôn Ngoại ngữ', cat: 'tu-hoc', location: 'Thư viện / Tại nhà', notes: 'Giải đề mẫu', important: false },
+    { id: 'e65', date: '2027-01-21', start: '13:30', end: '17:00', title: 'Thống kê y học', cat: 'ly-thuyet', location: 'GĐ 7B, 7C', notes: 'Học phần chung', important: false },
+    { id: 'e66', date: '2027-01-22', start: '07:30', end: '11:30', title: 'TH GPB (10 tiết): U vú, giáp, tử cung...', cat: 'thuc-hanh', location: 'P. Máy tính lầu 10, TT Y SHPT', notes: 'U sợi tuyến, Carcinôm vú/giáp/NMTC, u cơ trơn, u quái · GV: TS.BS. Võ Thị Ngọc Diễm', important: false },
+    { id: 'e67', date: '2027-01-22', start: '13:30', end: '17:00', title: 'Sinh học phân tử', cat: 'ly-thuyet', location: 'GĐ 7B', notes: 'Học phần chung', important: false },
+    { id: 'e68', date: '2027-01-22', start: '19:30', end: '20:30', title: 'Rà nhẹ Ngoại ngữ & ngủ sớm', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Chuẩn bị thi ngày mai', important: false },
+    { id: 'e69', date: '2027-01-23', start: '09:00', end: '10:30', title: 'Ôn nhẹ trước thi Ngoại ngữ', cat: 'tu-hoc', location: 'Tại nhà', notes: 'Rà soát nhanh', important: false },
+    { id: 'e70', date: '2027-01-23', start: '13:30', end: '16:30', title: 'THI NGOẠI NGỮ', cat: 'thi', location: 'GĐ 7A, 7B', notes: 'Thi học phần chung Ngoại ngữ', important: true },
+    { id: 'e71', date: '2027-01-24', start: '09:00', end: '11:00', title: 'Nghỉ ngơi & tổng kết 4 tuần', cat: 'nghi', location: 'Tại nhà', notes: 'Đánh giá lộ trình 4 tuần · Chuẩn bị nghỉ Tết Nguyên Đán (25/01–12/02)', important: false }
+  ];
+
+  (function captureHashToken() {
+    if (location.hash && location.hash.startsWith('#sync=')) {
+      try {
+        const token = decodeURIComponent(location.hash.slice(6)).trim();
+        if (token) {
+          localStorage.setItem(TOKEN_KEY, token);
+          history.replaceState(null, '', location.pathname + location.search);
+          setTimeout(() => showToast('☁ Đã tự động kết nối đồng bộ trên thiết bị này!'), 400);
+        }
+      } catch (e) {}
+    }
+  })();
+
+  let store = loadStore();
+  let currentMonday = new Date(2026, 11, 28);
+  let selectedDayIdx = 0;
+  let viewMode = window.innerWidth < 760 ? 'day' : 'week';
+  let activeFilter = 'all';
+  let hourHeight = 62;
+  let timerInterval = null;
+  let timerStartTime = null;
+  let isSyncing = false;
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.events)) return parsed;
+      }
+    } catch (e) {}
+    return { updatedAt: '2026-12-26T05:00:00.000Z', events: JSON.parse(JSON.stringify(DEFAULT_EVENTS)) };
+  }
+
+  function saveStoreLocal(touchTimestamp = true) {
+    if (touchTimestamp) store.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  function getToken() {
+    try { return (localStorage.getItem(TOKEN_KEY) || '').trim(); } catch { return ''; }
+  }
+
+  function b64EncodeUnicode(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function b64DecodeUnicode(str) { return decodeURIComponent(escape(atob(str.replace(/\n/g, '')))); }
+
+  function updateSyncUI(stateText, ok) {
+    const btn = document.getElementById('btnSyncStatus');
+    const txt = document.getElementById('syncStatusText');
+    const info = document.getElementById('lastSyncInfo');
+    const copyBtn = document.getElementById('btnCopySyncLink');
+    const hasToken = Boolean(getToken());
+
+    btn.className = 'btn-tool ' + (hasToken && ok !== false ? 'sync-ok' : 'sync-setup');
+    txt.textContent = stateText || (hasToken ? 'Đã đồng bộ' : 'Bật đồng bộ');
+    copyBtn.style.display = hasToken ? 'block' : 'none';
+    if (store.updatedAt) {
+      const dt = new Date(store.updatedAt);
+      info.textContent = `Cập nhật gần nhất: ${dt.toLocaleString('vi-VN')} ${hasToken ? '· Đồng bộ 2 chiều đang BẬT' : '· Chỉ đang đọc từ GitHub'}`;
+    }
+  }
+
+  async function pullFromCloud(silent = true) {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const token = getToken();
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}?ref=${GH_BRANCH}&t=${Date.now()}`;
+      const res = await fetch(url, { headers, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const meta = await res.json();
+      const remote = JSON.parse(b64DecodeUnicode(meta.content));
+
+      if (remote && Array.isArray(remote.events)) {
+        const remoteTs = Date.parse(remote.updatedAt || 0);
+        const localTs  = Date.parse(store.updatedAt || 0);
+
+        if (remoteTs > localTs) {
+          store = remote;
+          saveStoreLocal(false);
+          render();
+          showToast('☁ Đã cập nhật lịch mới nhất từ thiết bị khác!');
+        } else if (localTs > remoteTs && token) {
+          isSyncing = false;
+          await pushToCloud(silent);
+          return;
+        } else if (!silent) {
+          showToast('☁ Lịch của bạn đã là bản mới nhất.');
+        }
+      }
+      updateSyncUI(token ? 'Đã đồng bộ' : 'Chỉ xem · Bật sync', true);
+    } catch (err) {
+      if (!silent) showToast('Không thể kết nối GitHub lúc này (đang dùng bản lưu trên máy).');
+      updateSyncUI(getToken() ? 'Offline' : 'Bật đồng bộ', false);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function pushToCloud(silent = false) {
+    const token = getToken();
+    if (!token) { updateSyncUI('Bật đồng bộ', false); return; }
+    if (isSyncing) return;
+    isSyncing = true;
+    updateSyncUI('Đang lưu...', true);
+    try {
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+      const getUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}?ref=${GH_BRANCH}&t=${Date.now()}`;
+      let sha = undefined;
+      const getRes = await fetch(getUrl, { headers, cache: 'no-store' });
+      if (getRes.ok) { const meta = await getRes.json(); sha = meta.sha; }
+
+      const putUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FILE}`;
+      const body = {
+        message: `Cập nhật lịch BSNT (${new Date().toLocaleString('vi-VN')})`,
+        content: b64EncodeUnicode(JSON.stringify(store, null, 2)),
+        branch: GH_BRANCH
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(putUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || ('HTTP ' + putRes.status));
+      }
+      updateSyncUI('Đã đồng bộ', true);
+      if (!silent) showToast('☁ Đã lưu & đồng bộ lên GitHub cho mọi thiết bị!');
+    } catch (err) {
+      updateSyncUI('Lỗi sync', false);
+      showToast('⚠ Lỗi đồng bộ GitHub: ' + err.message);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function persistAndSync(toastMsg) {
+    saveStoreLocal(true);
+    render();
+    if (getToken()) {
+      await pushToCloud(true);
+      showToast('☁ ' + toastMsg + ' (đã đồng bộ)');
+    } else {
+      showToast(toastMsg + ' (lưu trên máy · bấm ☁ để đồng bộ ĐT/iPad)');
+    }
+  }
+
+  function toISODate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function parseISODate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function getMondayOf(d) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const day = r.getDay(); r.setDate(r.getDate() + (day === 0 ? -6 : 1 - day)); return r; }
+  function timeToMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+  function minToTime(mins) { return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; }
+  function formatDurationHMS(totalMinutes) {
+    const secs = Math.max(0, Math.round(totalMinutes * 60));
+    return `${Math.floor(secs / 3600)}:${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  }
+  function formatDateVN(iso) {
+    const d = parseISODate(iso);
+    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    return `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }
+  function getAcademicWeekLabel(monday) {
+    const w1 = new Date(2026, 10, 2);
+    const wNum = Math.floor(Math.round((monday - w1) / 86400000) / 7) + 1;
+    return wNum >= 1 ? `Tuần ${wNum}` : 'Tuần';
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function layoutDayEvents(dayEvs) {
+    const sorted = [...dayEvs].sort((a, b) => timeToMin(a.start) - timeToMin(b.start) || timeToMin(b.end) - timeToMin(a.end));
+    const clusters = [];
+    let cur = [], clusterEnd = -1;
+    for (const ev of sorted) {
+      const s = timeToMin(ev.start), e = timeToMin(ev.end);
+      if (!cur.length || s < clusterEnd) { cur.push(ev); clusterEnd = Math.max(clusterEnd, e); }
+      else { clusters.push(cur); cur = [ev]; clusterEnd = e; }
+    }
+    if (cur.length) clusters.push(cur);
+    const out = [];
+    for (const cluster of clusters) {
+      const cols = [];
+      for (const ev of cluster) {
+        const s = timeToMin(ev.start);
+        let placed = false;
+        for (let i = 0; i < cols.length; i++) {
+          if (timeToMin(cols[i][cols[i].length - 1].end) <= s) { cols[i].push(ev); ev._col = i; placed = true; break; }
+        }
+        if (!placed) { ev._col = cols.length; cols.push([ev]); }
+      }
+      for (const ev of cluster) out.push({ ...ev, _col: ev._col, _totalCols: cols.length });
+    }
+    return out;
+  }
+
+  function render() {
+    document.documentElement.style.setProperty('--hour-height', `${hourHeight}px`);
+    document.documentElement.style.setProperty('--cols', viewMode === 'day' ? 1 : 7);
+
+    document.getElementById('btnViewWeek').classList.toggle('active', viewMode === 'week');
+    document.getElementById('btnViewDay').classList.toggle('active', viewMode === 'day');
+
+    const weekDates = Array.from({ length: 7 }, (_, i) => addDays(currentMonday, i));
+    const weekISOs = weekDates.map(toISODate);
+    const weekLabel = getAcademicWeekLabel(currentMonday);
+    const startD = weekDates[0], endD = weekDates[6];
+
+    document.getElementById('weekOrderLabel').textContent = weekLabel.toUpperCase();
+    document.getElementById('weekRangeLabel').textContent =
+      `📅 ${String(startD.getDate()).padStart(2,'0')} Th${startD.getMonth()+1} - ${String(endD.getDate()).padStart(2,'0')} Th${endD.getMonth()+1}`;
+
+    const events = store.events;
+    const filteredWeekEvents = events.filter(ev => weekISOs.includes(ev.date) && (activeFilter === 'all' || ev.cat === activeFilter));
+    const allWeekEvents = events.filter(ev => weekISOs.includes(ev.date));
+
+    const totalWeekMin = filteredWeekEvents.reduce((acc, ev) => acc + Math.max(0, timeToMin(ev.end) - timeToMin(ev.start)), 0);
+    const selfStudyMin = allWeekEvents.filter(ev => ev.cat === 'tu-hoc').reduce((acc, ev) => acc + Math.max(0, timeToMin(ev.end) - timeToMin(ev.start)), 0);
+    document.getElementById('weekTotalHours').textContent = formatDurationHMS(totalWeekMin);
+    document.getElementById('selfStudyChip').textContent = `Tự học: ${(selfStudyMin / 60).toFixed(1)}h / 8–12h`;
+
+    const strip = document.getElementById('mobileDayStrip');
+    strip.classList.toggle('visible', viewMode === 'day');
+    strip.innerHTML = '';
+    if (viewMode === 'day') {
+      weekDates.forEach((d, i) => {
+        const b = document.createElement('button');
+        b.className = 'm-day-btn' + (i === selectedDayIdx ? ' active' : '');
+        b.innerHTML = `<span>${DAY_NAMES[i]}</span><span>${String(d.getDate()).padStart(2, '0')}</span>`;
+        b.addEventListener('click', () => { selectedDayIdx = i; render(); });
+        strip.appendChild(b);
+      });
+    }
+
+    const visibleIndices = viewMode === 'day' ? [selectedDayIdx] : [0, 1, 2, 3, 4, 5, 6];
+    const todayISO = toISODate(new Date());
+
+    const headersEl = document.getElementById('dayHeaders');
+    while (headersEl.children.length > 1) headersEl.removeChild(headersEl.lastChild);
+    visibleIndices.forEach(idx => {
+      const d = weekDates[idx];
+      const iso = weekISOs[idx];
+      const dayMin = filteredWeekEvents.filter(e => e.date === iso).reduce((acc, ev) => acc + Math.max(0, timeToMin(ev.end) - timeToMin(ev.start)), 0);
+      const cell = document.createElement('div');
+      cell.className = 'day-header-cell' + (iso === todayISO ? ' is-today' : '');
+      cell.innerHTML = `
+        <span class="day-num">${String(d.getDate()).padStart(2, '0')}</span>
+        <div class="day-meta">
+          <span class="day-name">${DAY_NAMES[idx]}</span>
+          <span class="day-total">${formatDurationHMS(dayMin)}</span>
+        </div>
+      `;
+      cell.addEventListener('click', () => openModal({ date: iso, start: '08:00', end: '09:30' }));
+      headersEl.appendChild(cell);
+    });
+
+    const gridBody = document.getElementById('gridBody');
+    gridBody.innerHTML = '';
+    const timeCol = document.createElement('div');
+    timeCol.className = 'time-col';
+    for (let h = START_HOUR; h < END_HOUR; h++) {
+      const lbl = document.createElement('div');
+      lbl.className = 'time-label';
+      lbl.textContent = `${String(h).padStart(2, '0')}:00`;
+      timeCol.appendChild(lbl);
+    }
+    gridBody.appendChild(timeCol);
+
+    visibleIndices.forEach(idx => {
+      const iso = weekISOs[idx];
+      const col = document.createElement('div');
+      col.className = 'day-col' + (iso === todayISO ? ' is-today' : '');
+      for (let h = START_HOUR; h < END_HOUR; h++) {
+        const half = document.createElement('div');
+        half.className = 'hour-slot-line';
+        half.style.top = `${(h - START_HOUR + 0.5) * hourHeight}px`;
+        col.appendChild(half);
+      }
+      col.addEventListener('click', (e) => {
+        if (e.target.closest('.event-block')) return;
+        const rect = col.getBoundingClientRect();
+        const clickedMins = START_HOUR * 60 + Math.floor(((e.clientY - rect.top) / hourHeight) * 60 / 30) * 30;
+        const s = Math.max(START_HOUR * 60, Math.min((END_HOUR - 1) * 60, clickedMins));
+        openModal({ date: iso, start: minToTime(s), end: minToTime(Math.min(END_HOUR * 60, s + 90)) });
+      });
+
+      const dayEvs = layoutDayEvents(filteredWeekEvents.filter(e => e.date === iso));
+      for (const ev of dayEvs) {
+        const sMin = Math.max(START_HOUR * 60, timeToMin(ev.start));
+        const eMin = Math.min(END_HOUR * 60, timeToMin(ev.end));
+        if (eMin <= sMin) continue;
+        const topPx = ((sMin - START_HOUR * 60) / 60) * hourHeight;
+        const heightPx = Math.max(24, ((eMin - sMin) / 60) * hourHeight - 2);
+        const widthPct = 100 / ev._totalCols;
+        const leftPct = ev._col * widthPct;
+
+        const block = document.createElement('div');
+        block.className = `event-block cat-${ev.cat}` + (heightPx < 48 ? ' compact' : '');
+        block.style.top = `${topPx + 1}px`;
+        block.style.height = `${heightPx}px`;
+        block.style.left = `calc(${leftPct}% + 3px)`;
+        block.style.width = `calc(${widthPct}% - 6px)`;
+        const subText = ev.location ? `${CAT_LABELS[ev.cat]} · ${ev.location}` : CAT_LABELS[ev.cat];
+        block.innerHTML = `
+          <div class="ev-top">
+            <div class="ev-title">${ev.important ? '📌 ' : ''}${escapeHtml(ev.title)}</div>
+            <div class="ev-sub">${escapeHtml(subText)}</div>
+          </div>
+          <div class="ev-dur">${formatDurationHMS(timeToMin(ev.end) - timeToMin(ev.start))}</div>
+        `;
+        block.addEventListener('click', (e) => { e.stopPropagation(); openModal(ev, true); });
+        col.appendChild(block);
+      }
+      gridBody.appendChild(col);
+    });
+
+    renderAlerts();
+    updateSyncUI();
+  }
+
+  function renderAlerts() {
+    const list = document.getElementById('alertsList');
+    const importantEvs = store.events
+      .filter(ev => ev.important || ev.cat === 'thi')
+      .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+    document.getElementById('fabBadge').textContent = importantEvs.length;
+    list.innerHTML = '';
+    for (const ev of importantEvs) {
+      const card = document.createElement('div');
+      const cls = ev.cat === 'thi' ? 'urgent' : (ev.cat === 'thuc-hanh' ? 'warn' : 'info');
+      card.className = `alert-card ${cls}`;
+      const isTwoWeeks = ev.date >= '2026-12-28' && ev.date <= '2027-01-10';
+      const tagText = ev.cat === 'thi' ? (isTwoWeeks ? 'Gấp · 2 tuần tới' : 'Lịch thi / Hạn nộp') : (ev.cat === 'thuc-hanh' ? 'Lưu ý trưa gấp' : 'Nghỉ lễ');
+      card.innerHTML = `
+        <div class="alert-card-top">
+          <span class="alert-date">${formatDateVN(ev.date)} · ${ev.start}–${ev.end}</span>
+          <span class="alert-tag ${cls === 'warn' ? 'warn' : ''}">${tagText}</span>
+        </div>
+        <div class="alert-title">${escapeHtml(ev.title)}</div>
+        <div class="alert-desc">${ev.location ? '📍 ' + escapeHtml(ev.location) + ' — ' : ''}${escapeHtml(ev.notes || '')}</div>
+      `;
+      card.addEventListener('click', () => {
+        const d = parseISODate(ev.date);
+        currentMonday = getMondayOf(d);
+        selectedDayIdx = (d.getDay() + 6) % 7;
+        render();
+        openModal(ev, true);
+      });
+      list.appendChild(card);
+    }
+  }
+
+  const backdrop = document.getElementById('eventModalBackdrop');
+  function openModal(ev = {}, isEdit = false) {
+    document.getElementById('modalTitle').textContent = isEdit ? 'Chỉnh sửa lịch học / sự kiện' : 'Thêm lịch mới';
+    document.getElementById('evId').value = isEdit ? ev.id : '';
+    document.getElementById('evTitle').value = ev.title || '';
+    document.getElementById('evCat').value = ev.cat || 'ly-thuyet';
+    document.getElementById('evLocation').value = ev.location || '';
+    document.getElementById('evDate').value = ev.date || toISODate(currentMonday);
+    document.getElementById('evStart').value = ev.start || '08:00';
+    document.getElementById('evEnd').value = ev.end || '09:30';
+    document.getElementById('evNotes').value = ev.notes || '';
+    document.getElementById('evImportant').checked = Boolean(ev.important);
+    document.getElementById('btnDeleteEvent').style.display = isEdit ? 'inline-block' : 'none';
+    backdrop.classList.add('open');
+  }
+  function closeModal() { backdrop.classList.remove('open'); }
+
+  document.getElementById('eventForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('evId').value;
+    const start = document.getElementById('evStart').value;
+    const end = document.getElementById('evEnd').value;
+    if (timeToMin(end) <= timeToMin(start)) { alert('Giờ kết thúc phải sau giờ bắt đầu!'); return; }
+
+    const payload = {
+      id: id || 'ev_' + Date.now(),
+      title: document.getElementById('evTitle').value.trim(),
+      cat: document.getElementById('evCat').value,
+      location: document.getElementById('evLocation').value.trim(),
+      date: document.getElementById('evDate').value,
+      start, end,
+      notes: document.getElementById('evNotes').value.trim(),
+      important: document.getElementById('evImportant').checked
+    };
+    if (id) {
+      const idx = store.events.findIndex(x => x.id === id);
+      if (idx >= 0) store.events[idx] = payload;
+    } else {
+      store.events.push(payload);
+    }
+    const d = parseISODate(payload.date);
+    currentMonday = getMondayOf(d);
+    selectedDayIdx = (d.getDay() + 6) % 7;
+    closeModal();
+    await persistAndSync(id ? 'Đã cập nhật lịch học' : 'Đã thêm lịch mới');
+  });
+
+  document.getElementById('btnDeleteEvent').addEventListener('click', async () => {
+    const id = document.getElementById('evId').value;
+    if (!id || !confirm('Bạn có chắc muốn xóa buổi này khỏi lịch?')) return;
+    store.events = store.events.filter(x => x.id !== id);
+    closeModal();
+    await persistAndSync('Đã xóa lịch');
+  });
+
+  document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+  document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+  const timerCatEl = document.getElementById('timerCat');
+  timerCatEl.addEventListener('change', () => {
+    document.getElementById('timerCatDot').style.background = CAT_DOTS[timerCatEl.value];
+  });
+  document.getElementById('btnTimerToggle').addEventListener('click', async () => {
+    const btn = document.getElementById('btnTimerToggle');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconStop = document.getElementById('iconStop');
+    const disp = document.getElementById('timerDisplay');
+
+    if (!timerInterval) {
+      timerStartTime = new Date();
+      btn.classList.add('running');
+      iconPlay.style.display = 'none';
+      iconStop.style.display = 'block';
+      timerInterval = setInterval(() => {
+        const diffSec = Math.floor((Date.now() - timerStartTime.getTime()) / 1000);
+        disp.textContent = `${Math.floor(diffSec / 3600)}:${String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0')}:${String(diffSec % 60).padStart(2, '0')}`;
+      }, 1000);
+      showToast('Đang bấm giờ...');
+    } else {
+      clearInterval(timerInterval); timerInterval = null;
+      btn.classList.remove('running');
+      iconPlay.style.display = 'block'; iconStop.style.display = 'none';
+      const endTime = new Date();
+      const sMin = timerStartTime.getHours() * 60 + timerStartTime.getMinutes();
+      const eMin = Math.max(sMin + 15, endTime.getHours() * 60 + endTime.getMinutes());
+      store.events.push({
+        id: 'ev_' + Date.now(),
+        date: toISODate(timerStartTime),
+        start: minToTime(Math.max(START_HOUR * 60, Math.min((END_HOUR - 1) * 60, sMin))),
+        end: minToTime(Math.min(END_HOUR * 60, eMin)),
+        title: document.getElementById('timerTitle').value.trim() || 'Phiên tự học nhanh',
+        cat: timerCatEl.value,
+        location: 'Bấm giờ trực tiếp',
+        notes: `Thời lượng thực tế: ${disp.textContent}`,
+        important: false
+      });
+      disp.textContent = '0:00:00';
+      document.getElementById('timerTitle').value = '';
+      await persistAndSync('Đã lưu phiên bấm giờ');
+    }
+  });
+
+  document.getElementById('btnAddEvent').addEventListener('click', () => openModal({ date: toISODate(addDays(currentMonday, viewMode === 'day' ? selectedDayIdx : 0)), start: '08:00', end: '09:30' }));
+  document.getElementById('btnPrevWeek').addEventListener('click', () => { currentMonday = addDays(currentMonday, -7); render(); });
+  document.getElementById('btnNextWeek').addEventListener('click', () => { currentMonday = addDays(currentMonday, 7); render(); });
+  document.getElementById('btnTodayWeek').addEventListener('click', () => { currentMonday = new Date(2026, 11, 28); selectedDayIdx = 0; render(); });
+  document.getElementById('btnViewWeek').addEventListener('click', () => { viewMode = 'week'; render(); });
+  document.getElementById('btnViewDay').addEventListener('click', () => { viewMode = 'day'; render(); });
+  document.getElementById('btnZoomIn').addEventListener('click', () => { hourHeight = Math.min(96, hourHeight + 10); render(); });
+  document.getElementById('btnZoomOut').addEventListener('click', () => { hourHeight = Math.max(40, hourHeight - 10); render(); });
+
+  document.getElementById('filterPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-pill');
+    if (!btn) return;
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    render();
+  });
+
+  const drawer = document.getElementById('alertsDrawer');
+  const toggleDrawer = () => drawer.classList.toggle('open');
+  document.getElementById('btnToggleAlerts').addEventListener('click', toggleDrawer);
+  document.getElementById('fabAlerts').addEventListener('click', toggleDrawer);
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => drawer.classList.remove('open'));
+
+  document.getElementById('btnExportIcs').addEventListener('click', () => {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BSNT Time Manager//VI', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Lịch học BSNT 2026-2027', 'X-WR-TIMEZONE:Asia/Ho_Chi_Minh'];
+    for (const ev of store.events) {
+      lines.push('BEGIN:VEVENT', `UID:${ev.id}@bsnt-local`, `DTSTART;TZID=Asia/Ho_Chi_Minh:${ev.date.replace(/-/g, '')}T${ev.start.replace(':', '')}00`, `DTEND;TZID=Asia/Ho_Chi_Minh:${ev.date.replace(/-/g, '')}T${ev.end.replace(':', '')}00`, `SUMMARY:${ev.title.replace(/[,;]/g, ' ')}`);
+      if (ev.location) lines.push(`LOCATION:${ev.location.replace(/[,;]/g, ' ')}`);
+      if (ev.notes) lines.push(`DESCRIPTION:${ev.notes.replace(/\n/g, '\\n').replace(/[,;]/g, ' ')}`);
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT1H', `DESCRIPTION:Sắp đến: ${ev.title}`, 'END:VALARM');
+      if (ev.important || ev.cat === 'thi') lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:Ngày mai: ${ev.title}`, 'END:VALARM');
+      lines.push('END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'lich-hoc-bsnt-4-tuan.ics';
+    a.click();
+    showToast('Đã xuất file lich-hoc-bsnt-4-tuan.ics!');
+  });
+
+  const settingsBackdrop = document.getElementById('settingsBackdrop');
+  const openSettings = () => {
+    document.getElementById('ghTokenInput').value = getToken();
+    updateSyncUI();
+    settingsBackdrop.classList.add('open');
+  };
+  document.getElementById('btnSettings').addEventListener('click', openSettings);
+  document.getElementById('btnSyncStatus').addEventListener('click', openSettings);
+  document.getElementById('btnCloseSettings').addEventListener('click', () => settingsBackdrop.classList.remove('open'));
+  settingsBackdrop.addEventListener('click', (e) => { if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('open'); });
+
+  document.getElementById('btnSaveToken').addEventListener('click', async () => {
+    const tok = document.getElementById('ghTokenInput').value.trim();
+    if (tok) localStorage.setItem(TOKEN_KEY, tok);
+    else localStorage.removeItem(TOKEN_KEY);
+    updateSyncUI();
+    await pullFromCloud(false);
+    if (tok) await pushToCloud(false);
+  });
+
+  document.getElementById('btnPullNow').addEventListener('click', () => pullFromCloud(false));
+
+  document.getElementById('btnCopySyncLink').addEventListener('click', async () => {
+    const tok = getToken();
+    if (!tok) return;
+    const syncUrl = `${location.origin}${location.pathname}#sync=${encodeURIComponent(tok)}`;
+    try {
+      await navigator.clipboard.writeText(syncUrl);
+      showToast('🔗 Đã sao chép link đồng bộ! Gửi link này mở trên ĐT/iPad 1 lần là tự kết nối.');
+    } catch {
+      prompt('Sao chép link này để mở trên Điện thoại / iPad:', syncUrl);
+    }
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }));
+    a.download = 'sao-luu-lich-bsnt.json';
+    a.click();
+    showToast('Đã tải xuống bản sao lưu JSON!');
+  });
+  document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('fileImportJson').click());
+  document.getElementById('fileImportJson').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const evs = Array.isArray(parsed) ? parsed : parsed.events;
+        if (!Array.isArray(evs)) throw new Error();
+        store.events = evs;
+        settingsBackdrop.classList.remove('open');
+        await persistAndSync('Đã khôi phục lịch từ file JSON');
+      } catch { alert('File JSON không hợp lệ.'); }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnResetDefault').addEventListener('click', async () => {
+    if (!confirm('Khôi phục toàn bộ lịch về dữ liệu gốc 4 tuần BSNT?')) return;
+    store.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+    currentMonday = new Date(2026, 11, 28);
+    settingsBackdrop.classList.remove('open');
+    await persistAndSync('Đã khôi phục lịch gốc BSNT');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); settingsBackdrop.classList.remove('open'); drawer.classList.remove('open'); }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') pullFromCloud(true);
+  });
+  setInterval(() => {
+    if (document.visibilityState === 'visible') pullFromCloud(true);
+  }, 25000);
+
+  render();
+  document.getElementById('gridScroll').scrollTop = hourHeight * 1;
+  pullFromCloud(true);
+})();
+</script>
+</body>
+</html>
